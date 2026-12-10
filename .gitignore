@@ -26,6 +26,16 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
-linkedin-queue/posted/
-linkedin-queue/posted.log
-linkedin-queue/dropped/
+
+# LinkedIn queue. This repo is PUBLIC, and the queue is working state for a
+# poster that only runs on Andy's Mac, so it stays out of git:
+#   review/   drafts written from client work that Andy has NOT approved yet
+#   ready/    posts waiting to go out, which can still be edited or dropped
+#   posted/, dropped/, posted.log, queued.json, ideas-processed.json: run state
+# Everything in the folder is ignored unless it is un-ignored below, so a new
+# subfolder is private by default. Do not swap this for a list of folders: a
+# folder nobody remembered to list would be public by default.
+linkedin-queue/*
+# The ledger of what has been posted stays tracked. It only holds the names,
+# hashes and times of posts that are already public on LinkedIn.
+!linkedin-queue/posted.json

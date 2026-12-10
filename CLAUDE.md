@@ -42,6 +42,8 @@ git push
 
 Cloudflare auto-deploys to www.sportivityconsultants.com in about 90 seconds. There is no separate build step to run by hand.
 
+**This repo is public.** `git add .` commits every untracked file sitting in the folder, and the push puts it on GitHub where anyone can read it, whether or not the site links to it. Run `git status` first and only commit what belongs in public.
+
 ## Brand
 
 - Accent red: `#DC2626`. Dark red: `#991B1B`. Near-black: `#111`. White.
@@ -213,7 +215,7 @@ npm run linkedin -- --drop 3      # take item 3 back out without posting it
 
 **Daily and immediate content goes straight away.** Anything tied to today's news gets `--now` when added (radar items get it automatically), which marks it `"priority": "immediate"` in `queued.json`. The auto poster picks immediate items first, ahead of anything else waiting; evergreen content queues behind them, oldest first. If Andy hands over something time-sensitive in a session, don't just queue it: queue it with `--now`, then offer to post it there and then.
 
-Everything that generates LinkedIn content writes into this queue: the daily content radar, the weekly blog task and the monthly newsletter task all drop their post in `linkedin-queue/ready/`. So most of the time the answer to "post this on LinkedIn" is already sitting there waiting.
+Everything that generates LinkedIn content writes into this queue: the daily content radar, the weekly blog task and the monthly newsletter task all drop their post in `linkedin-queue/ready/`. So most of the time the answer to "post this on LinkedIn" is already sitting there waiting. The one exception is Lane B, the drafts written from client work, which wait in `linkedin-queue/review/` until Andy approves them (see "The queue stays out of git" below).
 
 **"Post this on LinkedIn" is permission for that specific post, and nothing else.** Preview it, show him the text, then post. Never post something he hasn't pointed at.
 
@@ -239,3 +241,18 @@ Rules that matter:
 - The subscribe link goes in the **first comment**, not the post body, because LinkedIn suppresses reach on posts with outbound links. The script can't post comments, so that stays manual.
 - Company page posting is not possible here (needs LinkedIn partner approval). Personal profile only.
 - The access token lasts 60 days. When it expires, `npm run linkedin:auth`.
+
+### The queue stays out of git
+
+This repo is public, so anything committed under `linkedin-queue/` can be read by anyone on GitHub. `.gitignore` ignores the whole folder (`linkedin-queue/*`). The only file in there that is tracked is `posted.json`, the ledger of what has already gone out.
+
+- **Lane B drafts live in `linkedin-queue/review/`, and that folder is kept out of git.** Lane B is the Monday task `sportivity-linkedin-work-insights`, which drafts from the week's live client and project work. Nothing in `review/` is cleared for anyone to see until Andy has read it, because in his sectors the details can identify a client even with the name taken out. Never commit, push, queue or post a file from `review/`. Andy approves one by putting it in the queue himself:
+
+  ```
+  cat linkedin-queue/review/<file>.txt | npm run linkedin -- --add <slug>
+  ```
+
+- `ready/`, `queued.json`, `ideas-processed.json`, `posted/`, `dropped/` and `posted.log` are ignored as well. They are working state for a poster that only runs on Andy's Mac. No script or task reads them from git, and a post in `ready/` can still be edited or dropped before it goes out.
+- **The queue only exists in the main checkout, `~/Documents/sportivity-site`.** A fresh clone or a git worktree has an empty queue, so run the `npm run linkedin` commands from the main checkout, and have tasks write to that path.
+- A new folder under `linkedin-queue/` is ignored by default. Don't un-ignore anything in there, and don't swap the `linkedin-queue/*` rule for a list of folders, without asking Andy.
+- Before trusting that a draft in `review/` is private, check it: `git check-ignore -v linkedin-queue/review/<file>.txt` should print the `linkedin-queue/*` rule, and `git ls-files linkedin-queue` should list `posted.json` and nothing else.

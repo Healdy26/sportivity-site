@@ -76,7 +76,25 @@ npm run linkedin -- --drop 3       # take item 3 back out (moves to linkedin-que
 printf '%s' "your post text" | npm run linkedin -- --add my-slug
 ```
 
-Posted items move to `linkedin-queue/posted/` and get logged in `linkedin-queue/posted.log`, so the queue only ever shows what's still to go. Both are gitignored.
+Posted items move to `linkedin-queue/posted/` and get logged in `linkedin-queue/posted.log`, so the queue only ever shows what's still to go.
+
+## What is and isn't in git
+
+This repo is public. The whole of `linkedin-queue/` is gitignored (`linkedin-queue/*` in `.gitignore`), apart from `posted.json`, the ledger that stops anything going out twice. That covers `ready/`, `review/`, `posted/`, `dropped/`, `posted.log`, `queued.json` and `ideas-processed.json`, and any folder added later.
+
+Nothing here reads the queue from git. Every script works on the files on disk, and the poster only runs on Andy's Mac, where the token is. So the queue lives in the main checkout at `~/Documents/sportivity-site` and nowhere else. A fresh clone or a git worktree starts with an empty one.
+
+## Drafts waiting for approval: `linkedin-queue/review/`
+
+Lane B (the Monday `sportivity-linkedin-work-insights` task) drafts posts from the week's live client and project work and saves them to `linkedin-queue/review/`. None of the scripts look in that folder, so nothing in it can post. It is kept out of git because the drafts are not cleared until Andy has read them.
+
+Andy approves a draft by adding it to the queue himself:
+
+```bash
+cat linkedin-queue/review/<file>.txt | npm run linkedin -- --add <slug>
+```
+
+Nobody else moves a draft across, and nothing in `review/` gets committed.
 
 ## Posting: a specific file
 
